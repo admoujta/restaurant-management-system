@@ -106,10 +106,10 @@ RestauManager/
 │
 ├── src/
 │   ├── Controller/
-│   │   ├── Admin/
-│   │   ├── Client/
-│   │   ├── Serveur/
-│   │   └── Api/
+│   │   ├── AdminController.php
+│   │   ├── ClientController.php
+│   │   ├── ServeurController.php
+│   │   └── ApiController.php
 │   │
 │   ├── Entity/
 │   │   ├── User.php
@@ -133,7 +133,7 @@ RestauManager/
 ├── public/
 ├── tests/
 │
-├── docker-compose.yml
+├── compose.yaml
 ├── composer.json
 └── README.md
 ```
@@ -169,9 +169,19 @@ Symfony CLI
 ### Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/RestauManager.git
-cd RestauManager
+git clone https://github.com/admoujta/restaurant-management-system.git
+cd restaurant-management-system
 ```
+
+### Environment configuration
+
+```bash
+cp .env.example .env
+docker compose up -d database
+docker compose port database 5432
+```
+
+The last command prints the host port assigned to PostgreSQL. Adjust the port in `DATABASE_URL` in your local `.env` file accordingly. Do not commit real credentials or reuse the example secret in production. Ensure the PHP PDO PostgreSQL extension is enabled.
 
 ### Install dependencies
 
@@ -179,35 +189,25 @@ cd RestauManager
 composer install
 ```
 
-### Environment configuration
+### Initialize a fresh PostgreSQL development database
 
-```bash
-cp .env.example .env
-```
-
-### Start PostgreSQL
-
-```bash
-docker compose up -d
-```
-
-### Create the database
+The historical migrations contain MySQL-specific SQL (including `AUTO_INCREMENT` and `ENGINE = InnoDB`); do not run them against PostgreSQL. For a new, empty, disposable PostgreSQL database only, initialize the schema from the current Doctrine mappings:
 
 ```bash
 php bin/console doctrine:database:create --if-not-exists
+php bin/console doctrine:schema:create
+php bin/console doctrine:schema:validate
 ```
 
-### Run migrations
+This does not establish a migration baseline. Existing databases need a reviewed platform-compatible migration plan; back them up before making schema changes.
 
-```bash
-php bin/console doctrine:migrations:migrate
-```
-
-### Load demo data
+### Load demo data (optional)
 
 ```bash
 php bin/console doctrine:fixtures:load
 ```
+
+Fixtures purge existing records by default. Use them only in a disposable development database.
 
 ### Start the Symfony server
 
@@ -290,8 +290,8 @@ Availability
 ## 🧪 Useful Commands
 
 ```bash
-# Run migrations
-php bin/console doctrine:migrations:migrate
+# Inspect migration history (see the database compatibility note above)
+php bin/console doctrine:migrations:status
 
 # Load fixtures
 php bin/console doctrine:fixtures:load
