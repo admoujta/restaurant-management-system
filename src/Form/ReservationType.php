@@ -10,6 +10,8 @@ use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class ReservationType extends AbstractType
 {
@@ -26,6 +28,10 @@ class ReservationType extends AbstractType
                 ],
                 'required' => true,
                 'empty_data' => null,
+                'constraints' => [
+                    new Assert\NotNull(message: 'La date est obligatoire.'),
+                    new Assert\GreaterThan('now', message: 'La réservation doit être dans le futur.'),
+                ],
             ])
             ->add('nbPersonnes', IntegerType::class, [
                 'label' => 'Nombre de personnes',
@@ -35,7 +41,11 @@ class ReservationType extends AbstractType
                     'class' => 'form-control'
                 ],
                 'required' => true,
-                'empty_data' => 2,
+                'empty_data' => null,
+                'constraints' => [
+                    new Assert\NotNull(message: 'Le nombre de personnes est obligatoire.'),
+                    new Assert\Range(min: 1, max: 20, notInRangeMessage: 'Choisissez entre {{ min }} et {{ max }} personnes.'),
+                ],
             ])
             ->add('restaurantTable', EntityType::class, [
                 'class' => RestaurantTable::class,
@@ -45,6 +55,7 @@ class ReservationType extends AbstractType
                 },
                 'attr' => ['class' => 'form-control'],
                 'required' => true,
+                'constraints' => [new Assert\NotNull(message: 'Choisissez une table.')],
                 'query_builder' => function ($repository) {
                     return $repository->createQueryBuilder('t')
                         ->where('t.status = :status')
@@ -57,6 +68,17 @@ class ReservationType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Reservation::class,
+            'constraints' => [
+                new Assert\Callback(static function (Reservation $reservation, ExecutionContextInterface $context): void {
+                    $table = $reservation->getRestaurantTable();
+                    $guests = $reservation->getNbPersonnes();
+                    if ($table !== null && $guests !== null && $guests > $table->getCapacite()) {
+                        $context->buildViolation('Le nombre de personnes dépasse la capacité de la table.')
+                            ->atPath('nbPersonnes')
+                            ->addViolation();
+                    }
+                }),
+            ],
         ]);
     }
 }
