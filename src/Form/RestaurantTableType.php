@@ -5,19 +5,24 @@ use App\Entity\RestaurantTable;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class RestaurantTableType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('numero', NumberType::class, [
-                'label' => 'Numéro de table'
+            ->add('numero', IntegerType::class, [
+                'label' => 'Numéro de table',
+                'attr' => ['min' => 1],
+                'constraints' => [new Assert\NotNull(), new Assert\Positive()]
             ])
-            ->add('capacite', NumberType::class, [
-                'label' => 'Capacité (personnes)'
+            ->add('capacite', IntegerType::class, [
+                'label' => 'Capacité (personnes)',
+                'attr' => ['min' => 1],
+                'constraints' => [new Assert\NotNull(), new Assert\Positive()]
             ])
             ->add('status', ChoiceType::class, [
                 'label' => 'Statut',
@@ -35,4 +40,3 @@ class RestaurantTableType extends AbstractType
         ]);
     }
 }
-?>

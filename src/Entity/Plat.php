@@ -17,10 +17,12 @@ class Plat
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "Le nom du plat est obligatoire")]
+    #[Assert\Length(max: 255)]
     private ?string $nom = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: "La catégorie est obligatoire")]
+    #[Assert\Length(max: 255)]
     private ?string $categorie = null;
 
     #[ORM\Column(type: 'text')]
@@ -30,6 +32,7 @@ class Plat
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     #[Assert\NotBlank(message: "Le prix est obligatoire")]
     #[Assert\Positive(message: "Le prix doit être positif")]
+    #[Assert\LessThanOrEqual(99999999.99, message: 'Le prix dépasse la limite autorisée.')]
     private ?string $prix = null;
 
     // RETIREZ TOUTES LES LIGNES SUIVANTES CONCERNANT L'IMAGE :

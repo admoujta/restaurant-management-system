@@ -1,5 +1,6 @@
 /.env
 /.env.local
+/.env.local.php
 /.env.*.local
 /var/
 /vendor/
@@ -7,6 +8,7 @@
 /public/assets/
 /assets/vendor/
 /node_modules/
+/phpunit.xml
 /.phpunit.cache/
 /.phpunit.result.cache
 /coverage/
