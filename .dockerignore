@@ -1,6 +1,7 @@
 .git
 .env
 .env.local
+.env.local.php
 .env.*.local
 var/
 vendor/
@@ -8,3 +9,7 @@ node_modules/
 .phpunit.cache/
 coverage/
 .DS_Store
+.idea/
+.vscode/
+.phpunit.result.cache
+phpunit.xml
